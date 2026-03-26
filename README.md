@@ -38,7 +38,7 @@ https://mcp-fathom-server.vercel.app/api/mcp
 
 1. Clone and build:
 ```bash
-git clone https://github.com/sourcegate/mcp-fathom-server.git
+git clone https://github.com/AleDeclerk/mcp-fathom-server.git
 cd mcp-fathom-server
 npm install
 npm run build:stdio

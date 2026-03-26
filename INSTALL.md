@@ -9,41 +9,34 @@ There are two ways to use this server:
 
 ---
 
-## Prerequisites
-
-Before you start, you need a **Fathom API key**:
-
-1. Go to [https://app.fathom.video](https://app.fathom.video) and log in
-2. Click on your profile icon (bottom-left corner)
-3. Go to **Settings**
-4. Click on **API** in the sidebar
-5. Click **Generate API Key**
-6. Copy the key — you'll need it soon
-
----
-
 ## Option A: Use with claude.ai (Recommended)
 
-This is the easiest method. The server is already running in the cloud.
+This is the easiest method. No installation required — the server is already running in the cloud and connected to your team's Fathom account.
 
-### Step 1: Open claude.ai settings
+### Step 1: Open claude.ai
 
 1. Go to [https://claude.ai](https://claude.ai) in your browser
-2. Click your profile icon in the bottom-left corner
-3. Click **Settings**
+2. Log in with your account
 
-### Step 2: Add the MCP server
+### Step 2: Go to Settings
+
+1. Click your profile icon in the bottom-left corner
+2. Click **Settings**
+
+### Step 3: Add the MCP server
 
 1. In Settings, find **Integrations** (or **MCP Servers**)
 2. Click **Add Integration** or **Add MCP Server**
-3. In the URL field, paste:
+3. In the URL field, paste this exactly:
    ```
    https://mcp-fathom-server.vercel.app/api/mcp
    ```
-4. Give it a name like "Fathom Meetings"
+4. Give it a name like **Fathom Meetings**
 5. Click **Save** or **Add**
 
-### Step 3: Start using it
+That's it — no API key needed. The server is already connected to your team's Fathom account.
+
+### Step 4: Start using it
 
 Open a new chat on claude.ai and try asking:
 
@@ -58,9 +51,18 @@ Claude will automatically use Fathom to find your meeting data.
 
 ## Option B: Use with Claude Desktop
 
-This method runs the server on your own computer.
+This method runs the server locally on your computer using your own Fathom API key.
 
-### Step 1: Install Node.js
+### Step 1: Get your Fathom API key
+
+1. Go to [https://app.fathom.video](https://app.fathom.video) and log in
+2. Click on your profile icon (bottom-left corner)
+3. Go to **Settings**
+4. Click on **API** in the sidebar
+5. Click **Generate API Key**
+6. Copy the key and save it somewhere — you'll need it in Step 4
+
+### Step 2: Install Node.js
 
 If you don't have Node.js installed:
 
@@ -73,12 +75,12 @@ If you don't have Node.js installed:
    ```
    You should see something like `v20.x.x` or higher.
 
-### Step 2: Download the server
+### Step 3: Download the server
 
 Open your terminal and run these commands one by one:
 
 ```bash
-git clone https://github.com/sourcegate/mcp-fathom-server.git
+git clone https://github.com/AleDeclerk/mcp-fathom-server.git
 ```
 
 ```bash
@@ -95,7 +97,7 @@ npm run build:stdio
 
 If everything went well, you should see no errors.
 
-### Step 3: Find the full path to the server
+### Step 4: Find the full path to the server
 
 You'll need the full path to the built server file. Run this command:
 
@@ -111,7 +113,7 @@ Write-Output "$((Get-Location).Path)\dist\index.js"
 
 Copy the path that appears — you'll need it in the next step.
 
-### Step 4: Configure Claude Desktop
+### Step 5: Configure Claude Desktop
 
 1. Open Claude Desktop
 2. Go to **Settings** (click the gear icon or use Cmd+, on Mac)
@@ -151,11 +153,11 @@ If the file is empty or doesn't exist, paste this (replace the two placeholders)
 
 If you already have other MCP servers configured, add the `"fathom"` block inside the existing `"mcpServers"` object.
 
-### Step 5: Restart Claude Desktop
+### Step 6: Restart Claude Desktop
 
 Close Claude Desktop completely and reopen it. This is required for the new configuration to take effect.
 
-### Step 6: Verify it works
+### Step 7: Verify it works
 
 1. Open a new conversation in Claude Desktop
 2. Look for a small hammer icon (tools) — it should show "fathom" as available
@@ -190,4 +192,4 @@ Close Claude Desktop completely and reopen it. This is required for the new conf
 
 ### Need more help?
 
-Open an issue at [github.com/sourcegate/mcp-fathom-server/issues](https://github.com/sourcegate/mcp-fathom-server/issues)
+Open an issue at [github.com/AleDeclerk/mcp-fathom-server/issues](https://github.com/AleDeclerk/mcp-fathom-server/issues)
