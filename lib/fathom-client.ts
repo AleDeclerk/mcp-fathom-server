@@ -1,6 +1,8 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { FathomListMeetingsParams, FathomListMeetingsResponse, FathomMeeting } from './types';
 
+const MAX_PAGES = 20; // Safety limit to avoid infinite loops
+
 export class FathomClient {
   private client: AxiosInstance;
   private apiKey: string;
@@ -21,19 +23,45 @@ export class FathomClient {
     });
   }
 
-  async listMeetings(params?: FathomListMeetingsParams): Promise<FathomListMeetingsResponse> {
+  /**
+   * Fetch a single page of meetings from the Fathom API.
+   */
+  async listMeetingsPage(params?: FathomListMeetingsParams): Promise<FathomListMeetingsResponse> {
     try {
       const response = await this.client.get<FathomListMeetingsResponse>('/meetings', {
         params: this.formatParams(params)
       });
-
       return response.data;
     } catch (error) {
       throw this.handleError(error);
     }
   }
 
+  /**
+   * Fetch ALL meetings by following pagination cursors automatically.
+   * Returns all items across all pages.
+   */
+  async listMeetings(params?: FathomListMeetingsParams): Promise<FathomListMeetingsResponse> {
+    const allItems: FathomMeeting[] = [];
+    let cursor: string | undefined = params?.cursor;
+    let pages = 0;
+
+    do {
+      const response = await this.listMeetingsPage({ ...params, cursor });
+      allItems.push(...response.items);
+      cursor = response.next_cursor;
+      pages++;
+    } while (cursor && pages < MAX_PAGES);
+
+    return {
+      items: allItems,
+      limit: allItems.length,
+      next_cursor: cursor, // only set if we hit MAX_PAGES
+    };
+  }
+
   async searchMeetings(searchTerm: string, includeTranscript: boolean = false): Promise<FathomMeeting[]> {
+    // Fetch ALL meetings from the last 30 days (auto-paginates)
     const response = await this.listMeetings({
       include_transcript: false,
       created_after: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
@@ -50,10 +78,6 @@ export class FathomClient {
 
       return titleMatch || summaryMatch || actionItemsMatch;
     });
-
-    if (includeTranscript && filteredMeetings.length > 0 && filteredMeetings.length <= 5) {
-      console.error(`Fetching transcripts for ${filteredMeetings.length} meetings...`);
-    }
 
     return filteredMeetings;
   }
