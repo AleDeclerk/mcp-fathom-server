@@ -3,6 +3,7 @@ node_modules/
 
 # Build output
 dist/
+.next/
 
 # Environment variables (keep your actual API keys safe!)
 .env
@@ -43,3 +44,5 @@ test-server.js
 
 # Private development log (not for public repo)
 LOG.md
+.vercel
+.env*.local

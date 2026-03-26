@@ -14,7 +14,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
-import { FathomClient } from "./fathom-client.js";
+import { FathomClient } from "../lib/fathom-client.js";
 import dotenv from "dotenv";
 
 dotenv.config();
