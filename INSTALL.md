@@ -11,30 +11,41 @@ There are two ways to use this server:
 
 ## Option A: Use with claude.ai (Recommended)
 
-This is the easiest method. No installation required — the server is already running in the cloud and connected to your team's Fathom account.
+This is the easiest method. No installation required — the server is already running in the cloud.
 
-### Step 1: Open claude.ai
+### Step 1: Get your Fathom API key
 
-1. Go to [https://claude.ai](https://claude.ai) in your browser
-2. Log in with your account
+1. Go to [https://app.fathom.video](https://app.fathom.video) and log in
+2. Click on your profile icon (bottom-left corner)
+3. Go to **Settings**
+4. Click on **API** in the sidebar
+5. Click **Generate API Key**
+6. Copy the key — you'll need it in the next step
 
-### Step 2: Go to Settings
+### Step 2: Build your personal URL
 
-1. Click your profile icon in the bottom-left corner
-2. Click **Settings**
+Take the server URL and add your API key at the end, like this:
 
-### Step 3: Add the MCP server
+```
+https://mcp-fathom-server.vercel.app/api/mcp?key=YOUR_API_KEY_HERE
+```
 
-1. In Settings, find **Integrations** (or **MCP Servers**)
-2. Click **Add Integration** or **Add MCP Server**
-3. In the URL field, paste this exactly:
-   ```
-   https://mcp-fathom-server.vercel.app/api/mcp
-   ```
-4. Give it a name like **Fathom Meetings**
-5. Click **Save** or **Add**
+For example, if your key is `fthm_abc123`, your URL would be:
 
-That's it — no API key needed. The server is already connected to your team's Fathom account.
+```
+https://mcp-fathom-server.vercel.app/api/mcp?key=fthm_abc123
+```
+
+### Step 3: Add it to claude.ai
+
+1. Go to [https://claude.ai](https://claude.ai) and log in
+2. Click your profile icon in the bottom-left corner
+3. Click **Settings**
+4. Find **Integrations** (or **MCP Servers**)
+5. Click **Add Integration** or **Add MCP Server**
+6. In the URL field, paste **your personal URL** from Step 2
+7. Give it a name like **Fathom Meetings**
+8. Click **Save** or **Add**
 
 ### Step 4: Start using it
 
