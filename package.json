@@ -1,5 +1,5 @@
 {
-  "name": "@petesena/mcp-fathom-server",
+  "name": "mcp-fathom-server",
   "version": "1.0.0",
   "description": "MCP server for Fathom AI meeting API integration",
   "type": "module",
@@ -17,7 +17,7 @@
     "test": "npx @modelcontextprotocol/inspector dist/index.js"
   },
   "keywords": ["mcp", "fathom", "meetings", "ai"],
-  "author": "petesena",
+  "author": "AleDeclerk",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",

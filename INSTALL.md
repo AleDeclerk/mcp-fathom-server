@@ -2,6 +2,12 @@
 
 This guide will walk you through connecting the Fathom MCP Server to Claude so you can ask questions about your meetings using natural language.
 
+## Prerequisites
+
+- A [Fathom](https://fathom.video) account with an API key
+- For **Option A** (claude.ai): Just a web browser
+- For **Option B** (Claude Desktop): [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 18+ installed
+
 There are two ways to use this server:
 
 - **Option A: claude.ai (web)** — Easiest, no installation needed
@@ -35,6 +41,8 @@ For example, if your key is `fthm_abc123`, your URL would be:
 ```
 https://mcp-fathom-server.vercel.app/api/mcp?key=fthm_abc123
 ```
+
+> **Important**: The `?key=` parameter is required. Without it, the server will return an error.
 
 ### Step 3: Add it to claude.ai
 
