@@ -19,22 +19,24 @@ Works with **claude.ai** (web), **Claude Desktop** (app), and any MCP-compatible
 
 ## Quick Start
 
-**For a step-by-step installation guide, see [INSTALL.md](INSTALL.md).**
+**For a detailed step-by-step guide, see [INSTALL.md](INSTALL.md).**
 
-### Use with claude.ai (Recommended)
+### Option A: Use with claude.ai (Recommended)
 
-The server is deployed at:
+No installation required. The server is already deployed and ready to use.
 
-```
-https://mcp-fathom-server.vercel.app/api/mcp
-```
+1. **Get your Fathom API key**: Go to [app.fathom.video](https://app.fathom.video) → Settings → API → Generate API Key
+2. **Build your personal URL** by adding your API key as a query parameter:
+   ```
+   https://mcp-fathom-server.vercel.app/api/mcp?key=YOUR_FATHOM_API_KEY
+   ```
+3. **Add it to claude.ai**: Go to [claude.ai](https://claude.ai) → Settings → Integrations → Add MCP Server
+4. **Paste your full URL** (including `?key=...`) and save
+5. **Start asking** Claude about your meetings!
 
-1. Go to [claude.ai](https://claude.ai) → **Settings** → **Integrations**
-2. Add a new MCP Server
-3. Paste the URL above
-4. Start asking Claude about your meetings
+> **Important**: The `?key=YOUR_API_KEY` part is required. Without it, the server will return an error.
 
-### Use with Claude Desktop
+### Option B: Use with Claude Desktop
 
 1. Clone and build:
 ```bash
@@ -114,22 +116,37 @@ mcp-fathom-server/
 ```
 
 The server has two entry points:
-- **HTTP** (`app/api/mcp/route.ts`): Uses `mcp-handler` for Streamable HTTP transport. Deployed on Vercel for use with claude.ai and any MCP client that supports remote servers.
-- **Stdio** (`src/index.ts`): Uses `StdioServerTransport` for local use with Claude Desktop.
+- **HTTP** (`app/api/mcp/route.ts`): Uses `mcp-handler` for Streamable HTTP transport. Deployed on Vercel for use with claude.ai and any MCP client that supports remote servers. The API key is passed per-request via the `?key=` query parameter.
+- **Stdio** (`src/index.ts`): Uses `StdioServerTransport` for local use with Claude Desktop. The API key is read from the `FATHOM_API_KEY` environment variable.
 
 Both share the same Fathom API client (`lib/fathom-client.ts`).
 
 ## Self-Hosting
 
-To deploy your own instance:
+To deploy your own instance you need:
+- A free [Vercel account](https://vercel.com/signup)
+- [Node.js](https://nodejs.org) 18+
+- A [Fathom](https://fathom.video) account with an API key
 
-1. Fork this repo
+Steps:
+
+1. Fork this repo and clone your fork:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/mcp-fathom-server.git
+   cd mcp-fathom-server
+   ```
 2. Install dependencies: `npm install`
-3. Link to Vercel: `vercel link`
-4. Add your API key: `vercel env add FATHOM_API_KEY`
-5. Deploy: `vercel deploy --prod`
+3. Install the Vercel CLI: `npm i -g vercel`
+4. Log in: `vercel login`
+5. Link the project: `vercel link`
+6. Deploy: `vercel deploy --prod`
 
-Your MCP server URL will be: `https://your-project.vercel.app/api/mcp`
+Your MCP server URL will be:
+```
+https://your-project.vercel.app/api/mcp?key=YOUR_FATHOM_API_KEY
+```
+
+> **Note**: The API key is passed as a `?key=` query parameter in the URL, not as a server-side environment variable. Each user provides their own key when connecting.
 
 ## Development
 
@@ -150,13 +167,11 @@ npm test
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Server won't start | Check that `FATHOM_API_KEY` is set |
-| No results found | Try broader search terms or check API key permissions |
-| Rate limiting | Wait a moment and try again |
-| Claude can't find tools | Restart Claude Desktop after config changes |
-| "Method not found" errors | Update to latest version (stub handlers added) |
+- **Server won't start**: Check that `FATHOM_API_KEY` is set (stdio mode) or `?key=` is in the URL (HTTP mode)
+- **No results found**: Try broader search terms or check that your API key has the right permissions
+- **Rate limiting**: Fathom limits API requests. Wait a moment and try again
+- **Claude can't find tools**: Restart Claude Desktop after config changes
+- **"Method not found" errors**: Update to the latest version (stub handlers added)
 
 ## License
 
@@ -168,4 +183,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ---
 
-Built by [@petesena](https://twitter.com/petesena) | Remote deployment by [Veritas Automata](https://veritasautomata.com)
+Built by [@AleDeclerk](https://github.com/AleDeclerk)
