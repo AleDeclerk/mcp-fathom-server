@@ -29,6 +29,8 @@ export interface FathomListMeetingsParams {
   meeting_type?: 'all' | 'internal' | 'external';
   recorded_by?: string[];
   teams?: string[];
+  /** Soft cap: stop paginating once we've collected this many items. */
+  limit?: number;
 }
 
 export interface FathomListMeetingsResponse {

@@ -15,6 +15,8 @@ import {
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { FathomClient } from "../lib/fathom-client.js";
+import type { FathomMeeting } from "../lib/types.js";
+
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -32,8 +34,7 @@ const ListMeetingsSchema = z.object({
 });
 
 const SearchMeetingsSchema = z.object({
-  search_term: z.string().describe("Search term to find in meeting titles, summaries, or action items"),
-  include_transcript: z.boolean().optional().default(false).describe("Whether to search within transcripts (WARNING: Currently disabled for performance)")
+  search_term: z.string().min(1).describe("Search term to find in meeting titles, summaries, or action items")
 });
 
 const apiKey = process.env.FATHOM_API_KEY;
@@ -88,10 +89,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest)
     if (name === "list_meetings") {
       const params = ListMeetingsSchema.parse(args);
       const limit = params.limit || 50;
-      const { limit: _, ...apiParams } = params;
-      
-      console.error(`[list_meetings] Fetching meetings with params:`, JSON.stringify(apiParams));
-      const response = await fathomClient.listMeetings(apiParams);
+
+      console.error(`[list_meetings] Fetching meetings with params:`, JSON.stringify(params));
+      const response = await fathomClient.listMeetings({ ...params, limit });
       console.error(`[list_meetings] Got ${response.items.length} meetings`);
       const meetings = response.items.slice(0, limit);
       
@@ -121,15 +121,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest)
     
     if (name === "search_meetings") {
       const params = SearchMeetingsSchema.parse(args);
-      
-      console.error(`[search_meetings] Searching for: "${params.search_term}" (transcript=${params.include_transcript})`);
-      const meetings = await fathomClient.searchMeetings(
-        params.search_term, 
-        params.include_transcript
-      );
+
+      console.error(`[search_meetings] Searching for: "${params.search_term}"`);
+      const meetings = await fathomClient.searchMeetings(params.search_term);
       console.error(`[search_meetings] Found ${meetings.length} matching meetings`);
-      
-      const formattedMeetings = meetings.map(meeting => ({
+
+      const formattedMeetings = meetings.map((meeting: FathomMeeting) => ({
         title: meeting.title || meeting.meeting_title,
         date: meeting.scheduled_start_time || meeting.created_at,
         url: meeting.share_url || meeting.url,
@@ -137,9 +134,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest)
         recorded_by: meeting.recorded_by,
         summary: meeting.default_summary,
         action_items: meeting.action_items,
-        relevance: params.include_transcript && meeting.transcript?.toLowerCase().includes(params.search_term.toLowerCase()) 
-          ? "Found in transcript" 
-          : "Found in title/summary"
       }));
       
       return {

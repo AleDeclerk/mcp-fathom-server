@@ -1,35 +1,31 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
-import { FathomListMeetingsParams, FathomListMeetingsResponse, FathomMeeting } from './types';
+import { FathomListMeetingsParams, FathomListMeetingsResponse, FathomMeeting } from './types.js';
 
-const MAX_PAGES = 20; // Safety limit to avoid infinite loops
+const MAX_PAGES = 20;
 
 export class FathomClient {
   private client: AxiosInstance;
-  private apiKey: string;
 
   constructor(apiKey: string) {
     if (!apiKey) {
       throw new Error('Fathom API key is required');
     }
 
-    this.apiKey = apiKey;
     this.client = axios.create({
       baseURL: 'https://api.fathom.ai/external/v1',
       headers: {
         'X-Api-Key': apiKey,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      timeout: 30000
+      timeout: 30000,
     });
   }
 
-  /**
-   * Fetch a single page of meetings from the Fathom API.
-   */
+  /** Fetch a single page from Fathom. */
   async listMeetingsPage(params?: FathomListMeetingsParams): Promise<FathomListMeetingsResponse> {
     try {
       const response = await this.client.get<FathomListMeetingsResponse>('/meetings', {
-        params: this.formatParams(params)
+        params: this.formatParams(params),
       });
       return response.data;
     } catch (error) {
@@ -38,73 +34,69 @@ export class FathomClient {
   }
 
   /**
-   * Fetch ALL meetings by following pagination cursors automatically.
-   * Returns all items across all pages.
+   * Auto-paginate up to MAX_PAGES. If `params.limit` is set, stops as soon as
+   * we've collected enough items (avoids fetching pages we'd discard).
    */
   async listMeetings(params?: FathomListMeetingsParams): Promise<FathomListMeetingsResponse> {
+    const softLimit = params?.limit;
+    const { limit: _limit, cursor: startCursor, ...pageParams } = params ?? {};
+
     const allItems: FathomMeeting[] = [];
-    let cursor: string | undefined = params?.cursor;
+    let cursor: string | undefined = startCursor;
     let pages = 0;
 
     do {
-      const response = await this.listMeetingsPage({ ...params, cursor });
+      const response = await this.listMeetingsPage({ ...pageParams, cursor });
       allItems.push(...response.items);
       cursor = response.next_cursor;
       pages++;
+      if (softLimit !== undefined && allItems.length >= softLimit) break;
     } while (cursor && pages < MAX_PAGES);
 
     return {
       items: allItems,
       limit: allItems.length,
-      next_cursor: cursor, // only set if we hit MAX_PAGES
+      next_cursor: cursor,
     };
   }
 
-  async searchMeetings(searchTerm: string, includeTranscript: boolean = false): Promise<FathomMeeting[]> {
-    // Fetch ALL meetings from the last 30 days (auto-paginates)
+  /**
+   * Keyword search across title/summary/action_items in the last 30 days.
+   * The Fathom API has no native search endpoint; this filters client-side.
+   */
+  async searchMeetings(searchTerm: string): Promise<FathomMeeting[]> {
     const response = await this.listMeetings({
       include_transcript: false,
-      created_after: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+      created_after: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
     });
 
-    const searchLower = searchTerm.toLowerCase();
-    const filteredMeetings = response.items.filter(meeting => {
-      const titleMatch = meeting.title?.toLowerCase().includes(searchLower) ||
-                        meeting.meeting_title?.toLowerCase().includes(searchLower);
-      const summaryMatch = meeting.default_summary?.toLowerCase().includes(searchLower);
-      const actionItemsMatch = meeting.action_items?.some(item =>
-        typeof item === 'string' && item.toLowerCase().includes(searchLower)
-      );
-
-      return titleMatch || summaryMatch || actionItemsMatch;
+    const q = searchTerm.toLowerCase();
+    return response.items.filter((meeting: FathomMeeting) => {
+      if (meeting.title?.toLowerCase().includes(q)) return true;
+      if (meeting.meeting_title?.toLowerCase().includes(q)) return true;
+      if (meeting.default_summary?.toLowerCase().includes(q)) return true;
+      return meeting.action_items?.some((item: unknown) => {
+        if (typeof item === 'string') return item.toLowerCase().includes(q);
+        if (item && typeof item === 'object') return JSON.stringify(item).toLowerCase().includes(q);
+        return false;
+      }) ?? false;
     });
-
-    return filteredMeetings;
   }
 
-  private formatParams(params?: FathomListMeetingsParams): Record<string, any> {
+  private formatParams(params?: FathomListMeetingsParams): Record<string, unknown> {
     if (!params) return {};
 
-    const formatted: Record<string, any> = {};
+    const arrayKeys = ['calendar_invitees', 'calendar_invitees_domains', 'recorded_by', 'teams'] as const;
+    const formatted: Record<string, unknown> = {};
 
-    if (params.calendar_invitees?.length) {
-      formatted['calendar_invitees[]'] = params.calendar_invitees;
-    }
-    if (params.calendar_invitees_domains?.length) {
-      formatted['calendar_invitees_domains[]'] = params.calendar_invitees_domains;
-    }
-    if (params.recorded_by?.length) {
-      formatted['recorded_by[]'] = params.recorded_by;
-    }
-    if (params.teams?.length) {
-      formatted['teams[]'] = params.teams;
-    }
-
-    Object.entries(params).forEach(([key, value]) => {
-      if (!key.includes('calendar_invitees') && !key.includes('recorded_by') && !key.includes('teams') && value !== undefined) {
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || key === 'limit') continue;
+      if ((arrayKeys as readonly string[]).includes(key)) {
+        if (Array.isArray(value) && value.length) formatted[`${key}[]`] = value;
+      } else {
         formatted[key] = value;
       }
-    });
+    }
 
     return formatted;
   }
@@ -121,7 +113,6 @@ export class FathomClient {
         return new Error(`Fathom API error: ${error.response.data.message}`);
       }
     }
-
     return error instanceof Error ? error : new Error('Unknown error occurred');
   }
 }

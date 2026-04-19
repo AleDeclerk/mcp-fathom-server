@@ -15,6 +15,6 @@
     "declarationMap": true,
     "sourceMap": true
   },
-  "include": ["src/**/*", "lib/**/*"],
+  "include": ["src/**/*", "lib/fathom-client.ts", "lib/types.ts"],
   "exclude": ["node_modules", "dist", "app"]
 }

@@ -26,15 +26,13 @@ Works with **claude.ai** (web), **Claude Desktop** (app), and any MCP-compatible
 No installation required. The server is already deployed and ready to use.
 
 1. **Get your Fathom API key**: Go to [app.fathom.video](https://app.fathom.video) → Settings → API → Generate API Key
-2. **Build your personal URL** by adding your API key as a query parameter:
-   ```
-   https://mcp-fathom-server.vercel.app/api/mcp?key=YOUR_FATHOM_API_KEY
-   ```
-3. **Add it to claude.ai**: Go to [claude.ai](https://claude.ai) → Settings → Integrations → Add MCP Server
-4. **Paste your full URL** (including `?key=...`) and save
-5. **Start asking** Claude about your meetings!
+2. **Add it to claude.ai**: Go to [claude.ai](https://claude.ai) → Settings → Integrations → Add MCP Server
+3. **Use the server URL** `https://mcp-fathom-server.vercel.app/api/mcp` and pass your key via either:
+   - **`Authorization: Bearer YOUR_FATHOM_API_KEY` header** (preferred — keys stay out of URLs and logs), or
+   - **`?key=YOUR_FATHOM_API_KEY` query param** (legacy, still supported)
+4. **Start asking** Claude about your meetings!
 
-> **Important**: The `?key=YOUR_API_KEY` part is required. Without it, the server will return an error.
+> The server returns an error if neither the header nor `?key=` is provided.
 
 ### Option B: Use with Claude Desktop
 
@@ -116,7 +114,7 @@ mcp-fathom-server/
 ```
 
 The server has two entry points:
-- **HTTP** (`app/api/mcp/route.ts`): Uses `mcp-handler` for Streamable HTTP transport. Deployed on Vercel for use with claude.ai and any MCP client that supports remote servers. The API key is passed per-request via the `?key=` query parameter.
+- **HTTP** (`app/api/mcp/route.ts`): Uses `mcp-handler` for Streamable HTTP transport. Deployed on Vercel for use with claude.ai and any MCP client that supports remote servers. The API key is passed per-request via `Authorization: Bearer <key>` header (preferred) or `?key=<key>` query parameter.
 - **Stdio** (`src/index.ts`): Uses `StdioServerTransport` for local use with Claude Desktop. The API key is read from the `FATHOM_API_KEY` environment variable.
 
 Both share the same Fathom API client (`lib/fathom-client.ts`).
@@ -143,10 +141,10 @@ Steps:
 
 Your MCP server URL will be:
 ```
-https://your-project.vercel.app/api/mcp?key=YOUR_FATHOM_API_KEY
+https://your-project.vercel.app/api/mcp
 ```
 
-> **Note**: The API key is passed as a `?key=` query parameter in the URL, not as a server-side environment variable. Each user provides their own key when connecting.
+Each user provides their own Fathom API key when connecting — either as an `Authorization: Bearer <key>` header (preferred) or as a `?key=<key>` query parameter. The key is never stored server-side.
 
 ## Development
 
